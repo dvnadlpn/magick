@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Mystical Surprise</title>
+    <style>
+        /* --- MYSTICAL CARTOON THEME --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', sans-serif;
+            background: radial-gradient(circle at center, #4b1d52 0%, #1a0524 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            color: white;
+            text-align: center;
+        }
+
+        /* Twinkling Stars Background */
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px);
+            background-size: 550px 550px, 350px 350px;
+            animation: twinkle 60s linear infinite;
+            z-index: 0;
+        }
+        @keyframes twinkle {
+            from { transform: translateY(0); }
+            to { transform: translateY(-500px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(75, 29, 82, 0.9);
+            padding: 40px;
+            border-radius: 30px;
+            border: 4px solid #ff85a1;
+            box-shadow: 0 0 25px #ff4d6d;
+            max-width: 420px;
+            width: 90%;
+            backdrop-filter: blur(5px);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        h2, h3 { color: #ffda79; text-shadow: 2px 2px 0px #ff4d6d; margin-bottom: 20px; }
+        
+        /* --- INPUTS & BUTTONS --- */
+        input {
+            padding: 15px;
+            width: 80%;
+            border: 3px solid #ffda79;
+            border-radius: 20px;
+            background: #2d0b3a;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 15px;
+        }
+        
+        ::placeholder { color: #dcb0e8; opacity: 1; }
+
+        .btn {
+            background: #ff4d6d;
+            color: white;
+            border: 3px solid white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            font-family: inherit;
+            box-shadow: 0 5px 0 #b0003a;
+            transition: transform 0.1s;
+            margin: 5px;
+        }
+
+        .btn:active { transform: translateY(5px); box-shadow: none; }
+
+        .choice-btn {
+            display: block; width: 100%; margin: 10px 0;
+            background: #6a0dad; box-shadow: 0 5px 0 #3a0063;
+        }
+        .choice-btn:hover { background: #822faf; }
+
+        /* --- NOTIFICATION POPUP --- */
+        #custom-alert {
+            display: none;
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ff0033;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            border: 3px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 100;
+            font-size: 1.2rem;
+            animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn {
+            0% { transform: translate(-50%, -60%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* --- GAME ELEMENTS --- */
+        #game-screen { display: none; width: 100%; height: 100vh; position: absolute; z-index: 5; }
+        .heart { 
+            position: absolute; font-size: 60px; cursor: pointer; 
+            filter: drop-shadow(0 0 10px gold);
+            animation: floatDown linear forwards;
+        }
+        @keyframes floatDown { to { transform: translateY(110vh) rotate(20deg); } }
+
+        /* --- HATCHING --- */
+        .hatching-center {
+            position: fixed !important; top: 50% !important; left: 50% !important;
+            transform: translate(-50%, -50%) scale(1) !important;
+            transition: all 1s ease; z-index: 100;
+        }
+        .shake-egg { animation: shake 0.5s infinite cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate(-50%, -50%) rotate(-3deg) scale(2); }
+            50% { transform: translate(-50%, -50%) rotate(3deg) scale(2); }
+        }
+
+        /* --- REWARD --- */
+        .cartoon-flower {
+            width: 180px;
+            margin: 10px 0;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .note-card {
+            background: #fff; color: #d6336c; padding: 20px; border-radius: 15px;
+            transform: rotate(-2deg); box-shadow: 5px 5px 0 rgba(0,0,0,0.2);
+            margin-top: 15px; font-size: 1.1rem; font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .butterfly {
+            position: absolute; font-size: 30px; pointer-events: none; z-index: 20;
+            animation: flyUp linear forwards;
+        }
+        @keyframes flyUp { to { transform: translateY(-100vh) translateX(50px) rotate(20deg); opacity: 0; } }
+
+        #question-screen, #wrong-screen, #final-screen { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div id="custom-alert">
+        My heart denied you access 💔
+    </div>
+
+    <div id="login-screen" class="container">
+        <h2>❤️ Login to my Heart ❤️</h2>
+        <p>I have a surprise for you...</p>
+        <input type="password" id="passwordInput" placeholder="Enter the magic word">
+        <br>
+        <button class="btn" onclick="checkPassword()">Unlock Magic ✨</button>
+        <p style="font-size: 0.9rem; color: #ffda79; margin-top: 15px; font-style: italic;">
+            Hint: We say this second to the last message before we sleep (no spacing).
+        </p>
+    </div>
+
+    <div id="game-screen">
+        <h2 style="margin-top: 20px;">Catch 3 Magic Hearts!</h2>
+        <h1 id="count" style="font-size: 3rem; margin: 0; color: #ffda79;">0/3</h1>
+    </div>
+
+    <div id="question-screen" class="container">
+        <h3 id="question-text">Question goes here?</h3>
+        <div id="choices-container"></div>
+    </div>
+
+    <div id="wrong-screen" class="container">
+        <div style="font-size: 80px;">💔</div>
+        <h2>Oh no!</h2>
+        <p>The spell broke! You must try again.</p>
+        <button class="btn" onclick="location.reload()">Restart</button>
+    </div>
+
+    <div id="final-screen" class="container" style="background: rgba(80, 20, 90, 0.95);">
+        <h2 style="font-size: 1.5rem;">Hello Babe! This is the surprise haha 🎉</h2>
+        <img src="https://cdn-icons-png.flaticon.com/512/346/346167.png" alt="Flower" class="cartoon-flower">
+        <div class="note-card">
+            Even when we’re far apart, you’re still the one I feel closest to. I think about you in the little quiet moments, and it makes me smile and ache at the same time. I miss you so much, but I’m holding on to us and everything we’re going to have one day. I love you so much more and more each day ❤️
+        </div>
+    </div>
+
+    <script>
+        let caughtCount = 0;
+        let gameActive = false;
+        let currentQuestion = 0;
+
+        const quizData = [
+            {
+                q: "1. What is the first movie we watched together? 🎬",
+                options: ["Baahubali", "3 Idiots", "PK", "KGF"],
+                correct: "PK"
+            },
+            {
+                q: "2. When is our anniversary date? 📅",
+                options: ["January 18", "February 18", "March 18", "February 20"],
+                correct: "February 18"
+            },
+            {
+                q: "3. What's the meaning of 3 hearts? ❤️❤️❤️",
+                options: ["Heart, Body, Soul", "Shiva, Brahma, Vishnu", "Past, Present, Future", "Harmony, Growth, balance"],
+                correct: "Shiva, Brahma, Vishnu"
+            }
+        ];
+
+        function checkPassword() {
+            const pass = document.getElementById('passwordInput').value.toLowerCase().trim();
+            if (pass === "radheradhe") {
+                document.getElementById('login-screen').style.display = 'none';
+                startGame();
+            } else {
+                const alertBox = document.getElementById('custom-alert');
+                alertBox.style.display = 'block';
+                setTimeout(() => {
+                    alertBox.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('game-screen').style.display = 'block';
+            gameActive = true;
+            setInterval(() => {
+                if (gameActive && caughtCount < 3) createHeart();
+            }, 600);
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.classList.add('heart');
+            heart.style.left = Math.random() * 90 + 'vw';
+            heart.style.top = '-60px';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's'; 
+
+            heart.onclick = function() {
+                if (!gameActive) return;
+                caughtCount++;
+                document.getElementById('count').innerText = caughtCount + "/3";
+                
+                if (caughtCount === 3) {
+                    gameActive = false;
+                    triggerHatch(heart);
+                } else {
+                    heart.style.transform = "scale(0)";
+                    setTimeout(() => heart.remove(), 200);
+                }
+            };
+            document.getElementById('game-screen').appendChild(heart);
+            setTimeout(() => { if (heart.parentNode && caughtCount < 3) heart.remove(); }, 5000);
+        }
+
+        function triggerHatch(heartElement) {
+            heartElement.style.animation = 'none';
+            heartElement.classList.add('hatching-center');
+            setTimeout(() => {
+                heartElement.classList.add('shake-egg');
+            }, 1000);
+            setTimeout(() => {
+                heartElement.style.transform = "scale(0)";
+                heartElement.style.opacity = "0";
+                document.getElementById('game-screen').style.display = 'none';
+                showQuestion();
+            }, 2500);
+        }
+
+        function showQuestion() {
+            document.getElementById('question-screen').style.display = 'block';
+            const q = quizData[currentQuestion];
+            document.getElementById('question-text').innerText = q.q;
+            const container = document.getElementById('choices-container');
+            container.innerHTML = "";
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.classList.add('btn', 'choice-btn');
+                btn.onclick = () => checkAnswer(opt);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(answer) {
+            if (answer === quizData[currentQuestion].correct) {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    showQuestion();
+                } else {
+                    showFinalPage();
+                }
+            } else {
+                document.getElementById('question-screen').style.display = 'none';
+                document.getElementById('wrong-screen').style.display = 'block';
+            }
+        }
+
+        function showFinalPage() {
+            document.getElementById('question-screen').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'block';
+            setInterval(createButterfly, 400);
+        }
+
+        function createButterfly() {
+            const b = document.createElement('div');
+            b.innerHTML = '🦋';
+            b.classList.add('butterfly');
+            b.style.left = Math.random() * 100 + 'vw';
+            b.style.bottom = '-50px';
+            b.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            document.body.appendChild(b);
+            setTimeout(() => { b.remove(); }, 6000);
+        }
+    </script>
+</body>
+</html>
